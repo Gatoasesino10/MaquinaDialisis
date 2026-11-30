@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head> 
+    <title>Añadir Técnico</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <link href="tecnico.css" rel="stylesheet"/>
+</head>
+
+<body>
+    <h1>Añadir Técnico</h1>
+ 
+    <form th:action="@{/tecnico}" th:object="${tecnico}" th:method="post">
+        <p>ID Técnico: <input type="text" th:field="${tecnico.id}" /></p>
+        <p>ID Máquina Asignada: <input type="text" th:field="${tecnico.idMaquinaAsignada}" /></p>
+        <p>Estado de la Vía OK: <input type="checkbox" th:field="${tecnico.estadoVia}" /></p>
+        <p>Alimentación Eléctrica OK: <input type="checkbox" th:field="${tecnico.alimentacionOk}" /></p>
+
+        <p>
+            <input class="boton" type="submit" value="Crear Técnico" /> 
+            <input class="boton" type="reset" value="Reset" />
+        </p>
+    </form>
+
+    <a th:href="@{/}">Atrás</a>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Editar Personal</title>
+</head>
+<body>
+        <h1>Editar Personal</h1>
+            <form   th:object="${personal}"
+                th:action="@{/personalSanitario}" th:method="put" style="margin: 10px">
+
+                <p><label>ID</label> <input type="number"
+                                    th:field="${personal.id}"
+                                    autofocus="autofocus" readonly placeholder="ID"/></p>
+
+                <p><label>Ultima Temperatura</label> <input type="boolean"
+                                    th:field="${personal.ultimaTemperatura}"
+                                    autofocus="autofocus" placeholder="ultimaTemperatura"  /></p>
+
+                <p><label>Aire Detectado</label> <input type="boolean"
+                                    th:field="${personal.aireDetectado}"
+                                    autofocus="autofocus" placeholder="Aire Detectado"  /></p>
+
+                <p><label>Dialisis Activa</label> <input type="boolean"
+                                    th:field="${personal.dialisisActiva}"
+                                    autofocus="autofocus" placeholder="Dialisis Activa"  /></p>
+
+                <p><label>Ambulancia En Camino</label> <input type="boolean"
+                                    th:field="${personal.ambulanciaEnCamino}"
+                                    autofocus="autofocus" placeholder="Ambulancia En Camino"  /></p>
+
+                <button type="submit" >Guardar</button>
+                    <a th:href="@{/listPersonal}" >Atras</a>
+            </form>
+</body>
+</html>

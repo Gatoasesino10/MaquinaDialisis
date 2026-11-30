@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head> 
+    <title>Anyadir Paciente</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <link href="paciente.css" rel="stylesheet"/>
+</head>
+
+<body>
+    <h1>Añadir Paciente</h1>
+ 
+    <form th:action="@{/paciente}" th:object="${paciente}" th:method="post">
+        <p>DNI: <input type="text" th:field="${paciente.dni}" /></p>
+        <p>Peso Seco (kg): <input type="number" step="any" th:field="${paciente.pesoSeco}" /></p>
+        <p>Peso Actual (kg): <input type="number" step="any" th:field="${paciente.peso}" /></p>
+        <p>Altura (m): <input type="number" step="any" th:field="${paciente.altura}" /></p>
+        <p>Edad: <input type="number" th:field="${paciente.edad}" /></p>
+        <p>Sexo: <input type="text" th:field="${paciente.sexo}" /></p>
+        <p>Rutina Actual: <input type="text" th:field="${paciente.rutinaActual}" placeholder="RAPIDO / LENTO" /></p>
+        <p>Diálisis en Curso: <input type="checkbox" th:field="${paciente.dialisisEnCurso}" /></p>
+
+        <p>
+            <input class="boton" type="submit" value="Crear Paciente" /> 
+            <input class="boton" type="reset" value="Reset" />
+        </p>
+    </form>
+
+    <a th:href="@{/}">Atrás</a>
+</body>
+</html>

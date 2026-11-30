@@ -1,0 +1,24 @@
+<html xmlns:th="https://www.thymeleaf.org">
+<head> 
+    <title>Anyadir Personal</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <link href="personal.css" rel="stylesheet"/>
+</head>
+
+<body>
+    <h1>Anyadir Personal</h1>
+ 
+    <form th:action="@{/personalSanitario}" th:object="${personal}" th:method="post">
+        <p>id: <input type="text" th:field="${personal.id}" /></p>
+        <p>ultimaTemperatura: <input type="float" th:field="${personal.ultimaTemperatura}" /></p>
+        <p>aireDetectado: <input type="checkbox" th:field="${personal.aireDetectado}" /></p>
+        <p>dialisisActiva: <input type="checkbox" th:field="${personal.dialisisActiva}" /></p>
+        <p>ambulanciaEnCamino: <input type="checkbox" th:field="${personal.ambulanciaEnCamino}" /></p>
+
+
+        <p><input class="boton" type="submit" value="Crear Personal" /> 
+        <input  class="boton" type="reset" value="Reset" /></p>
+    </form>
+    <a th:href="@{/}">Atrás</a>
+</body>
+</html>
