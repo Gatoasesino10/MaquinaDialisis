@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TecnicoService {
@@ -28,14 +29,28 @@ public class TecnicoService {
         tecnico.setIdMaquinaAsignada(t.getIdMaquinaAsignada());
         tecnico.setEstadoVia(t.isEstadoVia());
         tecnico.setAlimentacionOk(t.isAlimentacionOk());
-        repositoryTecnico.save(tecnico);
+        repositoryTecnico.saveAndFlush(tecnico);
     }
 
+    @Transactional
     public void removeTecnico(Tecnico t) {
-        repositoryTecnico.delete(t);
+        if (t != null && t.getId() != null) {
+            removeTecnicoID(t.getId());
+        }
     }
 
+    @Transactional
     public void removeTecnicoID(String id) {
-        repositoryTecnico.deleteById(id);
+        Tecnico tecnico = repositoryTecnico.findById(id).orElse(null);
+        if (tecnico != null) {
+            if (tecnico.getMaquinas() != null) {
+                for (MaquinaDialisis m : tecnico.getMaquinas()) {
+                    m.setTecnico(null);
+                }
+                tecnico.getMaquinas().clear();
+                repositoryTecnico.saveAndFlush(tecnico);
+            }
+            repositoryTecnico.delete(tecnico);
+        }
     }
 }

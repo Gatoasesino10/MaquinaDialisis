@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.M.Dialisis.model.PersonalSanitario;
 import com.M.Dialisis.model.PersonalSanitarioService;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 public class PersonalController {
@@ -34,8 +37,8 @@ public class PersonalController {
         return personalSanitarioService.getPersonalSanitario(id);
     }
 
-    @PostMapping(value = "/personalSanitario", consumes = {MediaType.APPLICATION_JSON_VALUE})
-    public ResponseEntity<?> savePersonalSanitario(@RequestBody PersonalSanitario personal) {
+    @PostMapping(value = "/personalSanitario", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> savePersonalSanitarioJson(@RequestBody PersonalSanitario personal) {
         try {
             personalSanitarioService.addPersonalSanitario(personal);
             return ResponseEntity.ok().body("Un nuevo miembro del personal sanitario se ha añadido");
@@ -44,43 +47,46 @@ public class PersonalController {
         }
     }
 
-    @PostMapping(value = "/personalSanitario", consumes = {MediaType.APPLICATION_FORM_URLENCODED_VALUE})
-    public ResponseEntity<?> saveHTML(PersonalSanitario personal) {
+    @PostMapping(value = "/personalSanitario", consumes = "application/x-www-form-urlencoded")
+    public ResponseEntity<?> savePersonalSanitario(@ModelAttribute("personal") PersonalSanitario personal, HttpServletResponse response) {
         try {
             personalSanitarioService.addPersonalSanitario(personal);
-            return ResponseEntity.ok().body("Un nuevo miembro del personal sanitario se ha añadido");
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("El personal sanitario ya existe");
+            response.sendRedirect("/listPersonal");
+            return ResponseEntity.ok().body("Personal sanitario creado correctamente");
+        } catch (Exception er) {
+            return ResponseEntity.status(500).body("Error creando el personal sanitario: " + er.getMessage());
         }
     }
 
-    @PutMapping("/personalSanitario")
-    public ResponseEntity<?> updatePersonalSanitario(PersonalSanitario personal) {
+    @PutMapping(value = "/personalSanitario", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> updatePersonalSanitarioJson(@RequestBody PersonalSanitario personal) {
         try {
             personalSanitarioService.updatePersonalSanitario(personal);
             return ResponseEntity.ok().body("El personal sanitario se ha actualizado");
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Error al actualizar el personal sanitario");
+            return ResponseEntity.internalServerError().body("Error al actualizar el personal");
         }
     }
 
-    @DeleteMapping("/personalSanitario")
-    public ResponseEntity<?> deletePersonalSanitario(@RequestBody PersonalSanitario personal) {
+    @PutMapping(value = "/personalSanitario", consumes = "application/x-www-form-urlencoded")
+    public ResponseEntity<?> updatePersonalSanitario(@ModelAttribute("personal") PersonalSanitario personal, HttpServletResponse response) {
         try {
-            personalSanitarioService.removePersonalSanitario(personal);
-            return ResponseEntity.ok().body("El personal sanitario se ha eliminado");
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Error al eliminar el personal sanitario");
+            personalSanitarioService.updatePersonalSanitario(personal);
+            response.sendRedirect("/listPersonal");
+            return ResponseEntity.ok().body("Personal sanitario actualizado correctamente");
+        } catch (Exception er) {
+            return ResponseEntity.status(500).body("Error actualizando el personal sanitario: " + er.getMessage());
         }
     }
 
     @DeleteMapping("/personalSanitario/{id}")
-    public ResponseEntity<?> deletePersonalSanitario(@PathVariable("id") String id) {
+    public ResponseEntity<?> deletePersonalSanitario(@PathVariable("id") String id, HttpServletResponse response) {
         try {
             personalSanitarioService.removePersonalSanitarioID(id);
-            return ResponseEntity.ok().body("El personal sanitario se ha eliminado");
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Error al eliminar el personal sanitario");
+            response.sendRedirect("/listPersonal");
+            return ResponseEntity.ok().body("Personal sanitario eliminado correctamente");
+        } catch (Exception er) {
+            return ResponseEntity.status(500).body("Error eliminando el personal sanitario: " + er.getMessage());
         }
     }
 

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PacienteService {
@@ -32,14 +33,31 @@ public class PacienteService {
         paciente.setSexo(p.getSexo());
         paciente.setRutinaActual(p.getRutinaActual());
         paciente.setDialisisEnCurso(p.isDialisisEnCurso());
-        repositoryPaciente.save(paciente);
+        if (p.getHistoriales() != null) {
+            paciente.setHistoriales(p.getHistoriales());
+        }
+        repositoryPaciente.saveAndFlush(paciente);
     }
 
+    @Transactional
     public void removePaciente(Paciente p) {
-        repositoryPaciente.delete(p);
+        if (p != null && p.getDni() != null) {
+            removePacienteID(p.getDni());
+        }
     }
 
+    @Transactional
     public void removePacienteID(String dni) {
-        repositoryPaciente.deleteById(dni);
+        Paciente paciente = repositoryPaciente.findById(dni).orElse(null);
+        if (paciente != null) {
+            if (paciente.getHistoriales() != null) {
+                for (Historial h : paciente.getHistoriales()) {
+                    h.setPaciente(null);
+                }
+                paciente.getHistoriales().clear();
+                repositoryPaciente.saveAndFlush(paciente);
+            }
+            repositoryPaciente.delete(paciente);
+        }
     }
 }

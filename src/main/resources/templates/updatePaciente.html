@@ -6,11 +6,12 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="viewport" content="width=device-width" />
 <title>Editar Paciente</title>
+<link th:href="@{/paciente.css}" rel="stylesheet"/>
 </head>
 <body>
         <h1>Editar Paciente</h1>
             <form th:object="${paciente}"
-                th:action="@{/paciente}" th:method="put" style="margin: 10px">
+                th:action="@{/paciente}" th:method="put" style="margin: 10px auto">
                 <p><label>DNI</label> <input type="text"
                                     th:field="${paciente.dni}"
                                     autofocus="autofocus" readonly placeholder="DNI"/></p>
@@ -34,8 +35,10 @@
                                     placeholder="RAPIDO / LENTO"/></p>
                 <p><label>Diálisis en Curso</label> <input type="checkbox"
                                     th:field="${paciente.dialisisEnCurso}"/></p>
-                <button type="submit">Guardar</button>
+                <p>
+                    <button class="boton" type="submit">Guardar</button>
                     <a th:href="@{/listPaciente}">Atrás</a>
+                </p>
             </form>
 </body>
 </html>

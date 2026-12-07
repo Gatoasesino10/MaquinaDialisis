@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.M.Dialisis.model.Tecnico;
 import com.M.Dialisis.model.TecnicoService;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 public class TecnicoController {
@@ -34,8 +37,8 @@ public class TecnicoController {
         return tecnicoService.getTecnico(id);
     }
 
-    @PostMapping(value = "/tecnico", consumes = {MediaType.APPLICATION_JSON_VALUE})
-    public ResponseEntity<?> saveTecnico(@RequestBody Tecnico tecnico) {
+    @PostMapping(value = "/tecnico", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> saveTecnicoJson(@RequestBody Tecnico tecnico) {
         try {
             tecnicoService.addTecnico(tecnico);
             return ResponseEntity.ok().body("Un nuevo técnico se ha añadido");
@@ -44,18 +47,19 @@ public class TecnicoController {
         }
     }
 
-    @PostMapping(value = "/tecnico", consumes = {MediaType.APPLICATION_FORM_URLENCODED_VALUE})
-    public ResponseEntity<?> saveHTML(Tecnico tecnico) {
+    @PostMapping(value = "/tecnico", consumes = "application/x-www-form-urlencoded")
+    public ResponseEntity<?> saveTecnico(@ModelAttribute("tecnico") Tecnico tecnico, HttpServletResponse response) {
         try {
             tecnicoService.addTecnico(tecnico);
-            return ResponseEntity.ok().body("Un nuevo técnico se ha añadido");
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("El técnico ya existe");
+            response.sendRedirect("/listTecnico");
+            return ResponseEntity.ok().body("Tecnico creado correctamente");
+        } catch (Exception er) {
+            return ResponseEntity.status(500).body("Error creando el tecnico: " + er.getMessage());
         }
     }
 
-    @PutMapping("/tecnico")
-    public ResponseEntity<?> updateTecnico(Tecnico tecnico) {
+    @PutMapping(value = "/tecnico", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> updateTecnicoJson(@RequestBody Tecnico tecnico) {
         try {
             tecnicoService.updateTecnico(tecnico);
             return ResponseEntity.ok().body("El técnico se ha actualizado");
@@ -64,23 +68,25 @@ public class TecnicoController {
         }
     }
 
-    @DeleteMapping("/tecnico")
-    public ResponseEntity<?> deleteTecnico(@RequestBody Tecnico tecnico) {
+    @PutMapping(value = "/tecnico", consumes = "application/x-www-form-urlencoded")
+    public ResponseEntity<?> updateTecnico(@ModelAttribute("tecnico") Tecnico tecnico, HttpServletResponse response) {
         try {
-            tecnicoService.removeTecnico(tecnico);
-            return ResponseEntity.ok().body("El técnico se ha eliminado");
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Error al eliminar el técnico");
+            tecnicoService.updateTecnico(tecnico);
+            response.sendRedirect("/listTecnico");
+            return ResponseEntity.ok().body("Tecnico actualizado correctamente");
+        } catch (Exception er) {
+            return ResponseEntity.status(500).body("Error actualizando el tecnico: " + er.getMessage());
         }
     }
 
     @DeleteMapping("/tecnico/{id}")
-    public ResponseEntity<?> deleteTecnico(@PathVariable("id") String id) {
+    public ResponseEntity<?> deleteTecnico(@PathVariable("id") String id, HttpServletResponse response) {
         try {
             tecnicoService.removeTecnicoID(id);
-            return ResponseEntity.ok().body("El técnico se ha eliminado");
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Error al eliminar el técnico");
+            response.sendRedirect("/listTecnico");
+            return ResponseEntity.ok().body("Tecnico eliminado correctamente");
+        } catch (Exception er) {
+            return ResponseEntity.status(500).body("Error eliminando el tecnico: " + er.getMessage());
         }
     }
 

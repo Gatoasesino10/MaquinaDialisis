@@ -1,39 +1,25 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-    xmlns:th="http://www.thymeleaf.org">
+	xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="viewport" content="width=device-width" />
-<title>Editar Personal</title>
+<title>Editar Personal Sanitario</title>
+<link th:href="@{/personal.css}" rel="stylesheet"/>
 </head>
 <body>
-        <h1>Editar Personal</h1>
-            <form   th:object="${personal}"
-                th:action="@{/personalSanitario}" th:method="put" style="margin: 10px">
-
-                <p><label>ID</label> <input type="number"
-                                    th:field="${personal.id}"
-                                    autofocus="autofocus" readonly placeholder="ID"/></p>
-
-                <p><label>Ultima Temperatura</label> <input type="boolean"
-                                    th:field="${personal.ultimaTemperatura}"
-                                    autofocus="autofocus" placeholder="ultimaTemperatura"  /></p>
-
-                <p><label>Aire Detectado</label> <input type="boolean"
-                                    th:field="${personal.aireDetectado}"
-                                    autofocus="autofocus" placeholder="Aire Detectado"  /></p>
-
-                <p><label>Dialisis Activa</label> <input type="boolean"
-                                    th:field="${personal.dialisisActiva}"
-                                    autofocus="autofocus" placeholder="Dialisis Activa"  /></p>
-
-                <p><label>Ambulancia En Camino</label> <input type="boolean"
-                                    th:field="${personal.ambulanciaEnCamino}"
-                                    autofocus="autofocus" placeholder="Ambulancia En Camino"  /></p>
-
-                <button type="submit" >Guardar</button>
-                    <a th:href="@{/listPersonal}" >Atras</a>
-            </form>
+	<h1>Editar Personal Sanitario</h1>
+	<form th:object="${personal}" th:action="@{/personalSanitario}" th:method="put" style="margin: 10px auto">
+		<p><label>ID</label> <input type="text" th:field="${personal.id}" autofocus="autofocus" readonly placeholder="ID"/></p>
+		<p><label>Última Temperatura</label> <input type="number" step="any" th:field="${personal.ultimaTemperatura}" placeholder="Temperatura"/></p>
+		<p><label>Aire Detectado</label> <input type="checkbox" th:field="${personal.aireDetectado}"/></p>
+		<p><label>Diálisis Activa</label> <input type="checkbox" th:field="${personal.dialisisActiva}"/></p>
+		<p><label>Ambulancia en Camino</label> <input type="checkbox" th:field="${personal.ambulanciaEnCamino}"/></p>
+		<p>
+			<button class="boton" type="submit">Guardar</button>
+			<a th:href="@{/listPersonal}">Atrás</a>
+		</p>
+	</form>
 </body>
 </html>

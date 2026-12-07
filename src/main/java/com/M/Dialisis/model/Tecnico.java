@@ -2,11 +2,15 @@ package com.M.Dialisis.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Tecnico {
 
     @Id
@@ -17,6 +21,7 @@ public class Tecnico {
     private boolean alimentacionOk;
 
     @OneToMany
+    @JsonIgnore
     private List<MaquinaDialisis> maquinas;
 
     public Tecnico() {

@@ -5,32 +5,27 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="viewport" content="width=device-width" />
-<title>Cuentas</title>
-<!-- jQuery library -->
-<script
-	src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-<link
-	href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"
-	rel="stylesheet"></link>
-<script
-	src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+<title>Personal Sanitario</title>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet"></link>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
 </head>
 <body>
 	<div class="panel panel-default">
 		<div class="panel-heading">
-			<strong>Personal</strong>
+			<strong>Personal Sanitario</strong>
 		</div>
 		<div class="panel-body">
 			<div class="table-responsive">
-				<table
-					class="table table-sm table-striped table-hover table-bordered">
+				<table class="table table-sm table-striped table-hover table-bordered">
 					<thead>
 						<tr>
-                            <th>id</th>
-							<th>ultimaTemperatura</th>
-							<th>aireDetectado</th>
-							<th>dialisisActiva</th>
-							<th>ambulanciaEnCamino</th>
+                            <th>ID</th>
+							<th>Última Temperatura</th>
+							<th>Aire Detectado</th>
+							<th>Diálisis Activa</th>
+							<th>Ambulancia en Camino</th>
+							<th>Operaciones</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -40,50 +35,23 @@
 							<td th:text="${Personal.aireDetectado}"></td>
 							<td th:text="${Personal.dialisisActiva}"></td>
 							<td th:text="${Personal.ambulanciaEnCamino}"></td>
-						</tr>
-					</tbody>
-				</table>
-
-									<form th:method="DELETE"
-										th:action="@{/personalSanitario/{id}(id=${Personal.id})}">
-										<input type="submit" class="delete btn btn-sm btn-danger"
-											value="Eliminar" />
+							<td>
+								<div class="btn-group">
+									<form th:method="DELETE" th:action="@{/personalSanitario/{id}(id=${Personal.id})}">
+										<input type="submit" class="delete btn btn-sm btn-danger" value="Eliminar" />
 									</form>
-
-									<form th:method="GET"
-										th:action="@{/editPersonal/{id}(id=${Personal.id})}">
-										<input type="submit" class="primary btn btn-sm btn-primary" 
-											value="Editar" />
+									<form th:method="GET" th:action="@{/editPersonal/{id}(id=${Personal.id})}">
+										<input type="submit" class="primary btn btn-sm btn-primary" value="Editar" />
 									</form>
-
 								</div>
 							</td>
 						</tr>
 					</tbody>
 				</table>
-
 			</div>
 		</div>
-		<div th:if="${delete != null && delete}" class="alert alert-success">
-			<strong>OK </strong> El personal ha sido eliminado correctamente.
-		</div>
-		<div th:if="${delete != null && !delete}" class="alert alert-danger">
-			<strong>Error </strong> Error eliminando el personal.
-		</div>
-		<div th:if="${update != null && update}" class="alert alert-success">
-			<strong>OK </strong> El personal ha sido actualizado correctamente.
-		</div>
-		<div th:if="${update != null && !update}" class="alert alert-danger">
-			<strong>Error </strong> Error al actualizar el personal.
-		</div>
-		<div th:if="${create != null && create}" class="alert alert-success">
-			<strong>OK </strong> El personal ha sido creado correctamente.
-		</div>
-		<div th:if="${create != null && !create}" class="alert alert-danger">
-			<strong>Error </strong> Error al crear el personal.
-		</div>
 		<div class="panel-footer">
-			<a class="btn btn-sm btn-success" th:href="@{/personalSanitario}">Nuevo Personal</a> 
+			<a class="btn btn-sm btn-success" th:href="@{/addPersonal}">Nuevo Personal</a> 
             <a class="btn btn-sm btn-primary" th:href="@{/}">Atrás</a>
 		</div>
 	</div>

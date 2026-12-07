@@ -2,12 +2,16 @@ package com.M.Dialisis.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Paciente {
 
     @Id
@@ -22,6 +26,7 @@ public class Paciente {
     private boolean dialisisEnCurso;
 
     @OneToMany
+    @JsonIgnore
     private List<Historial> historiales;
 
     @ManyToOne

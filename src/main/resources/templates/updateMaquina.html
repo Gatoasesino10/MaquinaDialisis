@@ -6,11 +6,12 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="viewport" content="width=device-width" />
 <title>Editar Máquina de Diálisis</title>
+<link th:href="@{/maquinaDialisis.css}" rel="stylesheet"/>
 </head>
 <body>
         <h1>Editar Máquina de Diálisis</h1>
             <form th:object="${maquinaDialisis}"
-                th:action="@{/maquinaDialisis}" th:method="put" style="margin: 10px">
+                th:action="@{/maquinaDialisis}" th:method="put" style="margin: 10px auto">
                 <p><label>ID</label> <input type="text"
                                     th:field="${maquinaDialisis.id}"
                                     autofocus="autofocus" readonly placeholder="ID"/></p>
@@ -31,8 +32,41 @@
                                     th:field="${maquinaDialisis.aireDetectado}"/></p>
                 <p><label>En Funcionamiento</label> <input type="checkbox"
                                     th:field="${maquinaDialisis.enFuncionamiento}"/></p>
-                <button type="submit">Guardar</button>
+
+                <p><label>Paciente asociado</label>
+                    <select name="dniPaciente">
+                        <option value="">-- Ninguno --</option>
+                        <option th:each="p : ${pacientes}"
+                                th:value="${p.dni}"
+                                th:text="${p.dni}"
+                                th:selected="${p.dni == dniPacienteActual}"></option>
+                    </select>
+                </p>
+
+                <p><label>Personal Sanitario asociado</label>
+                    <select name="idPersonal">
+                        <option value="">-- Ninguno --</option>
+                        <option th:each="ps : ${personales}"
+                                th:value="${ps.id}"
+                                th:text="${ps.id}"
+                                th:selected="${ps.id == idPersonalActual}"></option>
+                    </select>
+                </p>
+
+                <p><label>Técnico asociado</label>
+                    <select name="idTecnico">
+                        <option value="">-- Ninguno --</option>
+                        <option th:each="t : ${tecnicos}"
+                                th:value="${t.id}"
+                                th:text="${t.id}"
+                                th:selected="${t.id == idTecnicoActual}"></option>
+                    </select>
+                </p>
+
+                <p>
+                    <button class="boton" type="submit">Guardar</button>
                     <a th:href="@{/listMaquinaDialisis}">Atrás</a>
+                </p>
             </form>
 </body>
 </html>

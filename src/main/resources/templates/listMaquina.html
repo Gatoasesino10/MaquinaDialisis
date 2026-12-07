@@ -34,6 +34,9 @@
 							<th>Flujo Sanguíneo</th>
 							<th>Aire Detectado</th>
 							<th>En Funcionamiento</th>
+							<th>Paciente</th>
+							<th>Personal Sanitario</th>
+							<th>Técnico</th>
 							<th>Operaciones</th>
 						</tr>
 					</thead>
@@ -47,6 +50,9 @@
 							<td th:text="${maquina.flujoSanguineo}"></td>
 							<td th:text="${maquina.aireDetectado}"></td>
 							<td th:text="${maquina.enFuncionamiento}"></td>
+							<td th:text="${maquina.paciente != null ? maquina.paciente.dni : '-'}"></td>
+							<td th:text="${maquina.personalSanitario != null ? maquina.personalSanitario.id : '-'}"></td>
+							<td th:text="${maquina.tecnico != null ? maquina.tecnico.id : '-'}"></td>
 							<td>
 								<div class="btn-group">
 									<form th:method="DELETE"

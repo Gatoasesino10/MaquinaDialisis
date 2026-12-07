@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Historiales</title>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet"></link>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+</head>
+<body>
+	<div class="panel panel-default">
+		<div class="panel-heading">
+			<strong>Historiales</strong>
+		</div>
+		<div class="panel-body">
+			<div class="table-responsive">
+				<table class="table table-sm table-striped table-hover table-bordered">
+					<thead>
+						<tr>
+							<th>ID Sesión</th>
+							<th>Fecha</th>
+							<th>Duración</th>
+							<th>Gráficas Evolución</th>
+							<th>Responsable Interrupción</th>
+							<th>Paciente</th>
+							<th>Máquina</th>
+							<th>Operaciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="historial : ${historiales}">
+							<td th:text="${historial.idSesion}"></td>
+							<td th:text="${historial.fecha}"></td>
+							<td th:text="${historial.duracion}"></td>
+							<td th:text="${historial.graficasEvolucion}"></td>
+							<td th:text="${historial.responsableInterrupcion}"></td>
+							<td th:text="${historial.paciente != null ? historial.paciente.dni : '-'}"></td>
+							<td th:text="${historial.maquinaDialisis != null ? historial.maquinaDialisis.id : '-'}"></td>
+							<td>
+								<div class="btn-group">
+									<form th:method="DELETE" th:action="@{/historial/{id}(id=${historial.idSesion})}">
+										<input type="submit" class="delete btn btn-sm btn-danger" value="Eliminar" />
+									</form>
+									<form th:method="GET" th:action="@{/editHistorial/{id}(id=${historial.idSesion})}">
+										<input type="submit" class="primary btn btn-sm btn-primary" value="Editar" />
+									</form>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div class="panel-footer">
+			<a class="btn btn-sm btn-success" th:href="@{/addHistorial}">Nuevo Historial</a> 
+			<a class="btn btn-sm btn-primary" th:href="@{/}">Atrás</a>
+		</div>
+	</div>
+</body>
+</html>

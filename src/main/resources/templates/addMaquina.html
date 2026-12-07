@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 <head> 
-    <title>Anyadir Máquina de Diálisis</title>
+    <title>Añadir Máquina de Diálisis</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <link href="maquinaDialisis.css" rel="stylesheet"/>
+    <link th:href="@{/maquinaDialisis.css}" rel="stylesheet"/>
 </head>
 
 <body>
@@ -18,6 +18,27 @@
         <p>Flujo Sanguíneo (ml/min): <input type="number" th:field="${maquinaDialisis.flujoSanguineo}" /></p>
         <p>Aire Detectado: <input type="checkbox" th:field="${maquinaDialisis.aireDetectado}" /></p>
         <p>En Funcionamiento: <input type="checkbox" th:field="${maquinaDialisis.enFuncionamiento}" /></p>
+
+        <p>Paciente asociado:
+            <select name="dniPaciente">
+                <option value="">-- Ninguno --</option>
+                <option th:each="p : ${pacientes}" th:value="${p.dni}" th:text="${p.dni}"></option>
+            </select>
+        </p>
+
+        <p>Personal Sanitario asociado:
+            <select name="idPersonal">
+                <option value="">-- Ninguno --</option>
+                <option th:each="ps : ${personales}" th:value="${ps.id}" th:text="${ps.id}"></option>
+            </select>
+        </p>
+
+        <p>Técnico asociado:
+            <select name="idTecnico">
+                <option value="">-- Ninguno --</option>
+                <option th:each="t : ${tecnicos}" th:value="${t.id}" th:text="${t.id}"></option>
+            </select>
+        </p>
 
         <p>
             <input class="boton" type="submit" value="Crear Máquina" /> 
