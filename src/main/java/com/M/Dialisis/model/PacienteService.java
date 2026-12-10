@@ -12,6 +12,12 @@ public class PacienteService {
     @Autowired
     RepositoryPaciente repositoryPaciente;
 
+    @Autowired
+    RepositoryMaquinaDialisis repositoryMaquinaDialisis;
+
+    @Autowired
+    RepositoryPersonalSanitario repositoryPersonalSanitario;
+
     public List<Paciente> getAllPacientes() {
         return repositoryPaciente.findAll();
     }
@@ -50,13 +56,31 @@ public class PacienteService {
     public void removePacienteID(String dni) {
         Paciente paciente = repositoryPaciente.findById(dni).orElse(null);
         if (paciente != null) {
+            // 1. Desasignar el paciente de cualquier Máquina de Diálisis que lo tenga
+            for (MaquinaDialisis maquina : repositoryMaquinaDialisis.findAll()) {
+                if (maquina.getPaciente() != null && maquina.getPaciente().getDni().equals(dni)) {
+                    maquina.setPaciente(null);
+                    repositoryMaquinaDialisis.saveAndFlush(maquina);
+                }
+            }
+
+            // 2. Desvincular de sus Historiales
             if (paciente.getHistoriales() != null) {
                 for (Historial h : paciente.getHistoriales()) {
                     h.setPaciente(null);
                 }
                 paciente.getHistoriales().clear();
-                repositoryPaciente.saveAndFlush(paciente);
             }
+
+            // 3. Quitar de la lista de Personal Sanitario si estuviera asignado
+            for (PersonalSanitario ps : repositoryPersonalSanitario.findAll()) {
+                if (ps.getPacientes() != null && ps.getPacientes().removeIf(p -> p.getDni().equals(dni))) {
+                    repositoryPersonalSanitario.saveAndFlush(ps);
+                }
+            }
+            paciente.setPersonalSanitario(null);
+
+            repositoryPaciente.saveAndFlush(paciente);
             repositoryPaciente.delete(paciente);
         }
     }
