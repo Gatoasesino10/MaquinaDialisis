@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Editar Paciente</title>
+<link th:href="@{/paciente.css}" rel="stylesheet"/>
+</head>
+<body>
+        <h1>Editar Paciente</h1>
+            <form th:object="${paciente}"
+                th:action="@{/paciente}" th:method="put" style="margin: 10px auto">
+                <p><label>DNI</label> <input type="text"
+                                    th:field="${paciente.dni}"
+                                    autofocus="autofocus" readonly placeholder="DNI"/></p>
+                <p><label>Peso Seco (kg)</label> <input type="number" step="any"
+                                    th:field="${paciente.pesoSeco}"
+                                    placeholder="Peso Seco"/></p>
+                <p><label>Peso Actual (kg)</label> <input type="number" step="any"
+                                    th:field="${paciente.peso}"
+                                    placeholder="Peso Actual"/></p>
+                <p><label>Altura (m)</label> <input type="number" step="any"
+                                    th:field="${paciente.altura}"
+                                    placeholder="Altura"/></p>
+                <p><label>Edad</label> <input type="number"
+                                    th:field="${paciente.edad}"
+                                    placeholder="Edad"/></p>
+                <p><label>Sexo</label> <input type="text"
+                                    th:field="${paciente.sexo}"
+                                    placeholder="Sexo"/></p>
+                <p><label>Rutina Actual</label> <input type="text"
+                                    th:field="${paciente.rutinaActual}"
+                                    placeholder="RAPIDO / LENTO"/></p>
+                <p><label>Diálisis en Curso</label> <input type="checkbox"
+                                    th:field="${paciente.dialisisEnCurso}"/></p>
+                <p>
+                    <button class="boton" type="submit">Guardar</button>
+                    <a th:href="@{/listPaciente}">Atrás</a>
+                </p>
+            </form>
+</body>
+</html>

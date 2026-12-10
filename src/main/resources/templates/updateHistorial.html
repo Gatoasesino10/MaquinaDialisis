@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Editar Historial</title>
+<link th:href="@{/historial.css}" rel="stylesheet"/>
+</head>
+<body>
+	<h1>Editar Historial</h1>
+	<form th:object="${historial}" th:action="@{/historial}" th:method="put" style="margin: 10px auto">
+		<p><label>ID Sesión</label> <input type="number" th:field="${historial.idSesion}" autofocus="autofocus" readonly placeholder="ID"/></p>
+		<p><label>Fecha</label> <input type="text" th:field="${historial.fecha}" placeholder="Fecha"/></p>
+		<p><label>Duración</label> <input type="number" th:field="${historial.duracion}" placeholder="Duración"/></p>
+		<p><label>Gráficas Evolución</label> <input type="text" th:field="${historial.graficasEvolucion}" placeholder="Gráficas"/></p>
+		<p><label>Responsable Interrupción</label> <input type="text" th:field="${historial.responsableInterrupcion}" placeholder="Responsable"/></p>
+
+		<p><label>Paciente asociado</label>
+			<select name="dniPaciente">
+				<option value="">-- Ninguno --</option>
+				<option th:each="p : ${pacientes}" 
+						th:value="${p.dni}" 
+						th:text="${p.dni}"
+						th:selected="${p.dni == dniPacienteActual}"></option>
+			</select>
+		</p>
+
+		<p><label>Máquina asociada</label>
+			<select name="idMaquina">
+				<option value="">-- Ninguna --</option>
+				<option th:each="m : ${maquinas}" 
+						th:value="${m.id}" 
+						th:text="${m.id}"
+						th:selected="${m.id == idMaquinaActual}"></option>
+			</select>
+		</p>
+
+		<p>
+			<button class="boton" type="submit">Guardar</button>
+			<a th:href="@{/listHistorial}">Atrás</a>
+		</p>
+	</form>
+</body>
+</html>

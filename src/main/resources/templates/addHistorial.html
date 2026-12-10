@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head> 
+    <title>Añadir Historial</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <link th:href="@{/historial.css}" rel="stylesheet"/>
+</head>
+   
+<body>
+	<h1>Añadir Historial</h1>
+ 
+    <form th:action="@{/historial}" th:object="${historial}" th:method="post">
+    	<p>Fecha: <input type="text" th:field="${historial.fecha}" /></p>
+        <p>Duración: <input type="number" th:field="${historial.duracion}" /></p>
+        <p>Gráficas Evolución: <input type="text" th:field="${historial.graficasEvolucion}" /></p>
+        <p>Responsable Interrupción: <input type="text" th:field="${historial.responsableInterrupcion}" /></p>
+
+        <p>Paciente asociado:
+            <select name="dniPaciente">
+                <option value="">-- Ninguno --</option>
+                <option th:each="p : ${pacientes}" th:value="${p.dni}" th:text="${p.dni}"></option>
+            </select>
+        </p>
+
+        <p>Máquina asociada:
+            <select name="idMaquina">
+                <option value="">-- Ninguna --</option>
+                <option th:each="m : ${maquinas}" th:value="${m.id}" th:text="${m.id}"></option>
+            </select>
+        </p>
+
+        <p><input class="boton" type="submit" value="Crear Historial" /> 
+        <input class="boton" type="reset" value="Reset" /></p>
+    </form>
+    <a th:href="@{/}">Atrás</a>
+</body>
+</html>

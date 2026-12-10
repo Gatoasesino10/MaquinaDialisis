@@ -1,0 +1,210 @@
+/* Reset y tipografía clínica */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f0f4f8;
+    color: #1e293b;
+    padding: 40px 20px;
+    line-height: 1.6;
+}
+
+/* Títulos */
+h1 {
+    max-width: 580px;
+    margin: 0 auto 20px auto;
+    color: #0f4c81;
+    font-size: 1.8rem;
+    border-bottom: 3px solid #0284c7;
+    padding-bottom: 10px;
+}
+
+h2 {
+    max-width: 580px;
+    margin: 0 auto 15px auto;
+    color: #334155;
+    font-size: 1.15rem;
+    font-weight: 500;
+}
+
+/* Menú principal (index.html) */
+ul {
+    max-width: 580px;
+    margin: 0 auto;
+    list-style: none;
+    background: #ffffff;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(15, 76, 129, 0.08);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+ul li a {
+    display: block;
+    padding: 12px 15px;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0284c7;
+    border-radius: 6px;
+    color: #0f4c81;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+ul li a:hover {
+    background-color: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+    transform: translateY(-1px);
+}
+
+/* Tarjeta de formularios (add*.html y update*.html) */
+form {
+    max-width: 580px;
+    margin: 0 auto 20px auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(15, 76, 129, 0.08);
+}
+
+form p {
+    margin-bottom: 16px;
+    font-weight: 600;
+    color: #334155;
+    display: flex;
+    flex-direction: column;
+}
+
+form p label {
+    margin-bottom: 5px;
+}
+
+/* Campos de texto, número y desplegables */
+input[type="text"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 5px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    background-color: #f8fafc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+    outline: none;
+    border-color: #0284c7;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+input[readonly] {
+    background-color: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+/* Checkboxes alineados en fila */
+form p:has(input[type="checkbox"]) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background-color: #f8fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #0284c7;
+    cursor: pointer;
+}
+
+/* Botones */
+.boton {
+    margin-right: 2%;
+}
+
+input[type="submit"],
+button[type="submit"] {
+    background-color: #0284c7;
+    color: #ffffff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+input[type="submit"]:hover,
+button[type="submit"]:hover {
+    background-color: #0369a1;
+}
+
+input[type="reset"] {
+    background-color: #e2e8f0;
+    color: #334155;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+input[type="reset"]:hover {
+    background-color: #cbd5e1;
+}
+
+/* Fila de botones finales en formularios */
+form p:last-child {
+    flex-direction: row;
+    margin-top: 22px;
+    margin-bottom: 0;
+}
+
+/* Enlace "Atrás" */
+body > a,
+form > a {
+    display: inline-block;
+    max-width: 580px;
+    margin: 10px auto 0 auto;
+    color: #0284c7;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 8px 16px;
+    border: 1px solid #0284c7;
+    border-radius: 6px;
+    background-color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+body > a {
+    display: block;
+    width: fit-content;
+}
+
+body > a:hover,
+form > a:hover {
+    background-color: #0284c7;
+    color: #ffffff;
+}

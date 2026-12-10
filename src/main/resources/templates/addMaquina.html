@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head> 
+    <title>Añadir Máquina de Diálisis</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <link th:href="@{/maquinaDialisis.css}" rel="stylesheet"/>
+</head>
+
+<body>
+    <h1>Añadir Máquina de Diálisis</h1>
+ 
+    <form th:action="@{/maquinaDialisis}" th:object="${maquinaDialisis}" th:method="post">
+        <p>ID Máquina: <input type="text" th:field="${maquinaDialisis.id}" placeholder="Ej: MAQ-DIALISIS-001" /></p>
+        <p>Estado Vía OK: <input type="checkbox" th:field="${maquinaDialisis.estadoVia}" /></p>
+        <p>Alimentación OK: <input type="checkbox" th:field="${maquinaDialisis.alimentacionOk}" /></p>
+        <p>Nivel de Agua (%): <input type="number" th:field="${maquinaDialisis.nivelAgua}" /></p>
+        <p>Temperatura (°C): <input type="number" step="any" th:field="${maquinaDialisis.temperatura}" /></p>
+        <p>Flujo Sanguíneo (ml/min): <input type="number" th:field="${maquinaDialisis.flujoSanguineo}" /></p>
+        <p>Aire Detectado: <input type="checkbox" th:field="${maquinaDialisis.aireDetectado}" /></p>
+        <p>En Funcionamiento: <input type="checkbox" th:field="${maquinaDialisis.enFuncionamiento}" /></p>
+
+        <p>Paciente asociado:
+            <select name="dniPaciente">
+                <option value="">-- Ninguno --</option>
+                <option th:each="p : ${pacientes}" th:value="${p.dni}" th:text="${p.dni}"></option>
+            </select>
+        </p>
+
+        <p>Personal Sanitario asociado:
+            <select name="idPersonal">
+                <option value="">-- Ninguno --</option>
+                <option th:each="ps : ${personales}" th:value="${ps.id}" th:text="${ps.id}"></option>
+            </select>
+        </p>
+
+        <p>Técnico asociado:
+            <select name="idTecnico">
+                <option value="">-- Ninguno --</option>
+                <option th:each="t : ${tecnicos}" th:value="${t.id}" th:text="${t.id}"></option>
+            </select>
+        </p>
+
+        <p>
+            <input class="boton" type="submit" value="Crear Máquina" /> 
+            <input class="boton" type="reset" value="Reset" />
+        </p>
+    </form>
+
+    <a th:href="@{/}">Atrás</a>
+</body>
+</html>

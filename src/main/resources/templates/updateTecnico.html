@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Editar Técnico</title>
+<link th:href="@{/tecncion.css}" rel="stylesheet"/>
+</head>
+<body>
+        <h1>Editar Técnico</h1>
+            <form th:object="${tecnico}"
+                th:action="@{/tecnico}" th:method="put" style="margin: 10px auto">
+                <p><label>ID</label> <input type="text"
+                                    th:field="${tecnico.id}"
+                                    autofocus="autofocus" readonly placeholder="ID"/></p>
+                <p><label>Máquina Asignada</label> <input type="text"
+                                    th:field="${tecnico.idMaquinaAsignada}"
+                                    placeholder="ID Máquina"/></p>
+                <p><label>Estado de la Vía OK</label> <input type="checkbox"
+                                    th:field="${tecnico.estadoVia}"/></p>
+                <p><label>Alimentación Eléctrica OK</label> <input type="checkbox"
+                                    th:field="${tecnico.alimentacionOk}"/></p>
+                <p>
+                    <button class="boton" type="submit">Guardar</button>
+                    <a th:href="@{/listTecnico}">Atrás</a>
+                </p>
+            </form>
+</body>
+</html>
