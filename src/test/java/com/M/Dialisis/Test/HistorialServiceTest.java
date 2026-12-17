@@ -271,4 +271,157 @@ public class HistorialServiceTest {
         //assert
         verify(historialRepository, never()).delete(any());
     }
+    @Test
+    @DisplayName("Actualizar historial sin paciente ni máquina mantiene nulas o previas esas relaciones")
+    public void updateHistorial_SinRelaciones_NoSobrescribePacienteNiMaquina() {
+        //arrange
+        Historial existente = new Historial("2026-12-10", 200, "PRU: 60%", "NINGUNO");
+        existente.setIdSesion(1L);
+
+        Historial cambios = new Historial("2026-12-14", 240, "PRU: 75%", "NINGUNO");
+        cambios.setIdSesion(1L);
+        cambios.setPaciente(null);
+        cambios.setMaquinaDialisis(null);
+
+        when(historialRepository.getReferenceById(1L)).thenReturn(existente);
+        when(historialRepository.saveAndFlush(existente)).thenReturn(existente);
+
+        //act
+        Historial resultado = service.updateHistorial(cambios);
+
+        //assert
+        assertNull(resultado.getPaciente());
+        assertNull(resultado.getMaquinaDialisis());
+        verify(historialRepository, times(1)).saveAndFlush(existente);
+    }
+
+    @Test
+    @DisplayName("Añadir historial con relaciones nulas no consulta repositorios de paciente ni máquina")
+    public void addHistorialConRelaciones_ParametrosNulos_NoAsociaRelaciones() {
+        //arrange
+        Historial nuevo = new Historial("2026-12-14", 240, "PRU: 71%", "NINGUNO");
+        nuevo.setIdSesion(1L);
+        when(historialRepository.saveAndFlush(nuevo)).thenReturn(nuevo);
+
+        //act
+        Historial resultado = service.addHistorialConRelaciones(nuevo, null, null);
+
+        //assert
+        assertNull(resultado.getPaciente());
+        assertNull(resultado.getMaquinaDialisis());
+        verify(pacienteRepository, never()).findById(any());
+        verify(maquinaDialisisRepository, never()).findById(any());
+    }
+
+    @Test
+    @DisplayName("Asociar relaciones cubre listas nulas, otros historiales y paciente/máquina inexistentes")
+    public void addHistorialConRelaciones_EntidadesInexistentesYListasNulas_CubreRamasFaltantes() {
+        //arrange
+        Historial nuevo = new Historial("2026-12-14", 240, "PRU: 71%", "NINGUNO");
+        nuevo.setIdSesion(1L);
+
+        Historial otroHistorial = new Historial();
+        otroHistorial.setIdSesion(99L);
+
+        Paciente pacienteListaNula = new Paciente();
+        pacienteListaNula.setDni("P-NULL");
+        pacienteListaNula.setHistoriales(null);
+
+        Paciente pacienteOtroHistorial = new Paciente();
+        pacienteOtroHistorial.setDni("P-OTRO");
+        pacienteOtroHistorial.setHistoriales(new ArrayList<>(Arrays.asList(otroHistorial)));
+
+        MaquinaDialisis maquinaListaNula = new MaquinaDialisis();
+        maquinaListaNula.setId("M-NULL");
+        maquinaListaNula.setHistoriales(null);
+
+        MaquinaDialisis maquinaOtroHistorial = new MaquinaDialisis();
+        maquinaOtroHistorial.setId("M-OTRO");
+        maquinaOtroHistorial.setHistoriales(new ArrayList<>(Arrays.asList(otroHistorial)));
+
+        when(historialRepository.saveAndFlush(nuevo)).thenReturn(nuevo);
+        when(pacienteRepository.findAll()).thenReturn(Arrays.asList(pacienteListaNula, pacienteOtroHistorial));
+        when(pacienteRepository.findById("P-NO")).thenReturn(Optional.empty());
+        when(maquinaDialisisRepository.findAll()).thenReturn(Arrays.asList(maquinaListaNula, maquinaOtroHistorial));
+        when(maquinaDialisisRepository.findById("M-NO")).thenReturn(Optional.empty());
+
+        //act
+        Historial resultado = service.addHistorialConRelaciones(nuevo, "P-NO", "M-NO");
+
+        //assert
+        assertNull(resultado.getPaciente());
+        assertNull(resultado.getMaquinaDialisis());
+        assertEquals(1, pacienteOtroHistorial.getHistoriales().size());
+        assertEquals(1, maquinaOtroHistorial.getHistoriales().size());
+    }
+
+    @Test
+    @DisplayName("Añadir historial con paciente y máquina que ya tienen lista la añade a la existente")
+    public void addHistorialConRelaciones_ListasYaCreadas_AgregaSinCrearNuevaLista() {
+        //arrange
+        Historial nuevo = new Historial("2026-12-14", 240, "PRU: 71%", "NINGUNO");
+        nuevo.setIdSesion(1L);
+
+        Historial previo = new Historial();
+        previo.setIdSesion(2L);
+
+        Paciente paciente = new Paciente();
+        paciente.setDni("12345678A");
+        paciente.setHistoriales(new ArrayList<>(Arrays.asList(previo)));
+
+        MaquinaDialisis maquina = new MaquinaDialisis();
+        maquina.setId("MAQ-01");
+        maquina.setHistoriales(new ArrayList<>(Arrays.asList(previo)));
+
+        when(historialRepository.saveAndFlush(nuevo)).thenReturn(nuevo);
+        when(pacienteRepository.findAll()).thenReturn(new ArrayList<>());
+        when(pacienteRepository.findById("12345678A")).thenReturn(Optional.of(paciente));
+        when(maquinaDialisisRepository.findAll()).thenReturn(new ArrayList<>());
+        when(maquinaDialisisRepository.findById("MAQ-01")).thenReturn(Optional.of(maquina));
+
+        //act
+        Historial resultado = service.addHistorialConRelaciones(nuevo, "12345678A", "MAQ-01");
+
+        //assert
+        assertEquals(paciente, resultado.getPaciente());
+        assertEquals(maquina, resultado.getMaquinaDialisis());
+        assertEquals(2, paciente.getHistoriales().size());
+        assertEquals(2, maquina.getHistoriales().size());
+    }
+
+    @Test
+    @DisplayName("Eliminar historial por ID ignora pacientes y máquinas con lista nula o con otro historial")
+    public void removeHistorialID_EntidadesSinEseHistorial_EliminaCorrectamente() {
+        //arrange
+        Historial historial = new Historial("2026-12-10", 240, "PRU: 70%", "NINGUNO");
+        historial.setIdSesion(1L);
+
+        Historial otro = new Historial();
+        otro.setIdSesion(99L);
+
+        Paciente pacienteListaNula = new Paciente();
+        pacienteListaNula.setHistoriales(null);
+
+        Paciente pacienteOtro = new Paciente();
+        pacienteOtro.setHistoriales(new ArrayList<>(Arrays.asList(otro)));
+
+        MaquinaDialisis maquinaListaNula = new MaquinaDialisis();
+        maquinaListaNula.setHistoriales(null);
+
+        MaquinaDialisis maquinaOtro = new MaquinaDialisis();
+        maquinaOtro.setHistoriales(new ArrayList<>(Arrays.asList(otro)));
+
+        when(historialRepository.findById(1L)).thenReturn(Optional.of(historial));
+        when(maquinaDialisisRepository.findAll()).thenReturn(Arrays.asList(maquinaListaNula, maquinaOtro));
+        when(pacienteRepository.findAll()).thenReturn(Arrays.asList(pacienteListaNula, pacienteOtro));
+
+        //act
+        service.removeHistorialID(1L);
+
+        //assert
+        assertEquals(1, pacienteOtro.getHistoriales().size());
+        assertEquals(1, maquinaOtro.getHistoriales().size());
+        verify(historialRepository, times(1)).delete(historial);
+        verify(historialRepository, times(1)).flush();
+    }
 }

@@ -305,4 +305,156 @@ public class MaquinaDialisisServiceTest {
         //assert
         verify(repositoryMaquinaDialisis, times(1)).delete(maquina);
     }
+
+    @Test
+    @DisplayName("Actualizar máquina con historiales nulos mantiene los parámetros sin sobrescribir la lista")
+    public void updateMaquinaDialisis_HistorialesNulos_ActualizaSinCambiarHistoriales() {
+        //arrange
+        MaquinaDialisis existente = new MaquinaDialisis("MAQ-01", false, false, 20, 35.0f, 100, true, false);
+        MaquinaDialisis cambios = new MaquinaDialisis("MAQ-01", true, true, 80, 36.5f, 300, false, true);
+        cambios.setHistoriales(null);
+
+        when(repositoryMaquinaDialisis.getReferenceById("MAQ-01")).thenReturn(existente);
+
+        //act
+        service.updateMaquinaDialisis(cambios);
+
+        //assert
+        assertTrue(existente.isEstadoVia());
+        assertNull(existente.getHistoriales());
+        verify(repositoryMaquinaDialisis, times(1)).saveAndFlush(existente);
+    }
+
+    @Test
+    @DisplayName("Añadir máquina con relaciones nulas no consulta ni modifica repositorios de relaciones")
+    public void addMaquinaDialisisConRelaciones_ParametrosNulos_NoAsociaRelaciones() {
+        //arrange
+        MaquinaDialisis nueva = new MaquinaDialisis("MAQ-01", true, true, 90, 36.5f, 300, false, false);
+        when(repositoryMaquinaDialisis.saveAndFlush(nueva)).thenReturn(nueva);
+
+        //act
+        MaquinaDialisis resultado = service.addMaquinaDialisisConRelaciones(nueva, null, null, null);
+
+        //assert
+        assertNull(resultado.getPaciente());
+        assertNull(resultado.getPersonalSanitario());
+        assertNull(resultado.getTecnico());
+        verify(repositoryPaciente, never()).findById(any());
+        verify(repositoryPersonalSanitario, never()).findById(any());
+        verify(repositoryTecnico, never()).findById(any());
+    }
+
+    @Test
+    @DisplayName("Asociar relaciones cubre otras máquinas sin paciente o con otro DNI y personal/técnico inexistentes")
+    public void addMaquinaDialisisConRelaciones_PersonalYTecnicoInexistentes_CubreRamasFaltantes() {
+        //arrange
+        MaquinaDialisis nueva = new MaquinaDialisis("MAQ-01", true, true, 90, 36.5f, 300, false, false);
+
+        MaquinaDialisis sinPaciente = new MaquinaDialisis();
+        sinPaciente.setId("MAQ-02");
+        sinPaciente.setPaciente(null);
+
+        Paciente otroPaciente = new Paciente();
+        otroPaciente.setDni("99999999Z");
+        MaquinaDialisis conOtroPaciente = new MaquinaDialisis();
+        conOtroPaciente.setId("MAQ-03");
+        conOtroPaciente.setPaciente(otroPaciente);
+
+        PersonalSanitario personalListaNula = new PersonalSanitario();
+        personalListaNula.setId("MED-NULL");
+        personalListaNula.setMaquinas(null);
+
+        PersonalSanitario personalOtraMaquina = new PersonalSanitario();
+        personalOtraMaquina.setId("MED-OTRA");
+        personalOtraMaquina.setMaquinas(new ArrayList<>(Arrays.asList(sinPaciente)));
+
+        Tecnico tecnicoListaNula = new Tecnico("TEC-NULL", "MAQ-02", true, true);
+        tecnicoListaNula.setMaquinas(null);
+
+        Tecnico tecnicoOtraMaquina = new Tecnico("TEC-OTRA", "MAQ-02", true, true);
+        tecnicoOtraMaquina.setMaquinas(new ArrayList<>(Arrays.asList(sinPaciente)));
+
+        when(repositoryMaquinaDialisis.saveAndFlush(nueva)).thenReturn(nueva);
+        when(repositoryMaquinaDialisis.findAll()).thenReturn(Arrays.asList(nueva, sinPaciente, conOtroPaciente));
+        when(repositoryPaciente.findById("12345678A")).thenReturn(Optional.empty());
+        when(repositoryPersonalSanitario.findAll()).thenReturn(Arrays.asList(personalListaNula, personalOtraMaquina));
+        when(repositoryPersonalSanitario.findById("MED-NO")).thenReturn(Optional.empty());
+        when(repositoryTecnico.findAll()).thenReturn(Arrays.asList(tecnicoListaNula, tecnicoOtraMaquina));
+        when(repositoryTecnico.findById("TEC-NO")).thenReturn(Optional.empty());
+
+        //act
+        MaquinaDialisis resultado = service.addMaquinaDialisisConRelaciones(nueva, "12345678A", "MED-NO", "TEC-NO");
+
+        //assert
+        assertNull(resultado.getPaciente());
+        assertNull(resultado.getPersonalSanitario());
+        assertNull(resultado.getTecnico());
+        assertEquals(otroPaciente, conOtroPaciente.getPaciente());
+    }
+
+    @Test
+    @DisplayName("Añadir máquina con personal y técnico que ya tienen lista de máquinas la agrega a la lista existente")
+    public void addMaquinaDialisisConRelaciones_ListasYaCreadas_AgregaSinCrearNuevaLista() {
+        //arrange
+        MaquinaDialisis nueva = new MaquinaDialisis("MAQ-01", true, true, 90, 36.5f, 300, false, false);
+        MaquinaDialisis previa = new MaquinaDialisis();
+        previa.setId("MAQ-PREVIA");
+
+        PersonalSanitario personal = new PersonalSanitario();
+        personal.setId("MED-01");
+        personal.setMaquinas(new ArrayList<>(Arrays.asList(previa)));
+
+        Tecnico tecnico = new Tecnico("TEC-01", "MAQ-PREVIA", true, true);
+        tecnico.setMaquinas(new ArrayList<>(Arrays.asList(previa)));
+
+        when(repositoryMaquinaDialisis.saveAndFlush(nueva)).thenReturn(nueva);
+        when(repositoryPersonalSanitario.findAll()).thenReturn(new ArrayList<>());
+        when(repositoryPersonalSanitario.findById("MED-01")).thenReturn(Optional.of(personal));
+        when(repositoryTecnico.findAll()).thenReturn(new ArrayList<>());
+        when(repositoryTecnico.findById("TEC-01")).thenReturn(Optional.of(tecnico));
+
+        //act
+        MaquinaDialisis resultado = service.addMaquinaDialisisConRelaciones(nueva, null, "MED-01", "TEC-01");
+
+        //assert
+        assertEquals(personal, resultado.getPersonalSanitario());
+        assertEquals(tecnico, resultado.getTecnico());
+        assertEquals(2, personal.getMaquinas().size());
+        assertEquals(2, tecnico.getMaquinas().size());
+    }
+
+    @Test
+    @DisplayName("Eliminar máquina por ID ignora personal y técnicos con lista nula o que no tienen esa máquina")
+    public void removeMaquinaDialisisID_PersonalYTecnicoSinEsaMaquina_EliminaCorrectamente() {
+        //arrange
+        MaquinaDialisis maquina = new MaquinaDialisis("MAQ-01", true, true, 80, 36.5f, 280, false, false);
+        MaquinaDialisis otra = new MaquinaDialisis();
+        otra.setId("MAQ-OTRA");
+
+        PersonalSanitario personalListaNula = new PersonalSanitario();
+        personalListaNula.setId("MED-NULL");
+        personalListaNula.setMaquinas(null);
+
+        PersonalSanitario personalOtra = new PersonalSanitario();
+        personalOtra.setId("MED-OTRA");
+        personalOtra.setMaquinas(new ArrayList<>(Arrays.asList(otra)));
+
+        Tecnico tecnicoListaNula = new Tecnico("TEC-NULL", "MAQ-OTRA", true, true);
+        tecnicoListaNula.setMaquinas(null);
+
+        Tecnico tecnicoOtra = new Tecnico("TEC-OTRA", "MAQ-OTRA", true, true);
+        tecnicoOtra.setMaquinas(new ArrayList<>(Arrays.asList(otra)));
+
+        when(repositoryMaquinaDialisis.findById("MAQ-01")).thenReturn(Optional.of(maquina));
+        when(repositoryPersonalSanitario.findAll()).thenReturn(Arrays.asList(personalListaNula, personalOtra));
+        when(repositoryTecnico.findAll()).thenReturn(Arrays.asList(tecnicoListaNula, tecnicoOtra));
+
+        //act
+        service.removeMaquinaDialisisID("MAQ-01");
+
+        //assert
+        assertEquals(1, personalOtra.getMaquinas().size());
+        assertEquals(1, tecnicoOtra.getMaquinas().size());
+        verify(repositoryMaquinaDialisis, times(1)).delete(maquina);
+    }
 }
