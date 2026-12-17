@@ -215,4 +215,58 @@ public class PacienteServiceTest {
         assertFalse(paciente.isDialisisEnCurso());
         verify(repositoryPaciente, times(1)).delete(paciente);
     }
+    @Test
+    @DisplayName("Actualizar paciente con historiales nulos mantiene los parámetros sin sobrescribir la lista")
+    public void updatePaciente_HistorialesNulos_ActualizaSinCambiarHistoriales() {
+        //arrange
+        Paciente existente = new Paciente("11111111A", 70.0f, 71.5f, 1.80f, 60, "M", "RAPIDO", false);
+        Paciente cambios = new Paciente("11111111A", 69.0f, 70.0f, 1.80f, 61, "M", "LENTO", true);
+        cambios.setHistoriales(null);
+
+        when(repositoryPaciente.getReferenceById("11111111A")).thenReturn(existente);
+
+        //act
+        service.updatePaciente(cambios);
+
+        //assert
+        assertEquals("LENTO", existente.getRutinaActual());
+        assertNull(existente.getHistoriales());
+        verify(repositoryPaciente, times(1)).saveAndFlush(existente);
+    }
+
+    @Test
+    @DisplayName("Eliminar paciente por DNI ignora máquinas sin él o vacías y personal con lista nula u otros pacientes")
+    public void removePacienteID_RelacionesDeOtrosPacientes_EliminaCorrectamente() {
+        //arrange
+        Paciente paciente = new Paciente("11111111A", 70.0f, 71.5f, 1.80f, 60, "M", "RAPIDO", false);
+        Paciente otroPaciente = new Paciente("22222222B", 60.0f, 61.0f, 1.65f, 40, "F", "LENTO", false);
+
+        MaquinaDialisis maquinaVacia = new MaquinaDialisis();
+        maquinaVacia.setId("MAQ-VACIA");
+        maquinaVacia.setPaciente(null);
+
+        MaquinaDialisis maquinaOtro = new MaquinaDialisis();
+        maquinaOtro.setId("MAQ-OTRO");
+        maquinaOtro.setPaciente(otroPaciente);
+
+        PersonalSanitario personalListaNula = new PersonalSanitario();
+        personalListaNula.setId("MED-NULL");
+        personalListaNula.setPacientes(null);
+
+        PersonalSanitario personalOtro = new PersonalSanitario();
+        personalOtro.setId("MED-OTRO");
+        personalOtro.setPacientes(new ArrayList<>(Arrays.asList(otroPaciente)));
+
+        when(repositoryPaciente.findById("11111111A")).thenReturn(Optional.of(paciente));
+        when(repositoryMaquinaDialisis.findAll()).thenReturn(Arrays.asList(maquinaVacia, maquinaOtro));
+        when(repositoryPersonalSanitario.findAll()).thenReturn(Arrays.asList(personalListaNula, personalOtro));
+
+        //act
+        service.removePacienteID("11111111A");
+
+        //assert
+        assertEquals(otroPaciente, maquinaOtro.getPaciente());
+        assertEquals(1, personalOtro.getPacientes().size());
+        verify(repositoryPaciente, times(1)).delete(paciente);
+    }
 }
